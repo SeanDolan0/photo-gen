@@ -1,11 +1,23 @@
 import { memo, useCallback, useEffect, useRef } from 'react';
-import { X } from 'lucide-react';
+import { Check, CheckSquare, X } from 'lucide-react';
 import type { SourcePhoto } from '../types/domain';
+
+export interface ThumbClickModifiers {
+  shiftKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+}
 
 export interface BatchStripProps {
   photos: SourcePhoto[];
   activePhotoId: string | null;
-  onSelectPhoto: (id: string) => void;
+  selectedPhotoIds: string[];
+  isSelectMode: boolean;
+  onSelectPhoto: (id: string, modifiers?: ThumbClickModifiers) => void;
+  onToggleSelectPhoto: (id: string, shiftKey: boolean) => void;
+  onToggleSelectMode: () => void;
+  onSelectAll: () => void;
+  onClearSelection: () => void;
   onRemovePhoto: (id: string) => void;
   onClearAll: () => void;
 }
@@ -16,7 +28,10 @@ interface BatchThumbItemProps {
   thumbSrc: string | null;
   hasExtractedExif: boolean;
   isActive: boolean;
-  onSelectPhoto: (id: string) => void;
+  isSelected: boolean;
+  showMultiSelectControls: boolean;
+  onSelectPhoto: (id: string, modifiers?: ThumbClickModifiers) => void;
+  onToggleSelectPhoto: (id: string, shiftKey: boolean) => void;
   onRemovePhoto: (id: string) => void;
   registerItemRef: (id: string, el: HTMLDivElement | null) => void;
 }
@@ -27,7 +42,10 @@ const BatchThumbItem = memo(function BatchThumbItem({
   thumbSrc,
   hasExtractedExif,
   isActive,
+  isSelected,
+  showMultiSelectControls,
   onSelectPhoto,
+  onToggleSelectPhoto,
   onRemovePhoto,
   registerItemRef,
 }: BatchThumbItemProps) {
@@ -35,13 +53,21 @@ const BatchThumbItem = memo(function BatchThumbItem({
     <div
       ref={(el) => registerItemRef(id, el)}
       role="listitem"
-      className={`batch-thumb-item ${isActive ? 'is-active' : ''}`}
+      className={`batch-thumb-item ${isActive ? 'is-active' : ''} ${
+        isSelected ? 'is-selected' : ''
+      }`}
       title={fileName}
     >
       <button
         type="button"
         className="batch-thumb-select"
-        onClick={() => onSelectPhoto(id)}
+        onClick={(event) =>
+          onSelectPhoto(id, {
+            shiftKey: event.shiftKey,
+            ctrlKey: event.ctrlKey,
+            metaKey: event.metaKey,
+          })
+        }
         aria-label={`Select ${fileName}`}
         aria-pressed={isActive}
       >
@@ -59,6 +85,31 @@ const BatchThumbItem = memo(function BatchThumbItem({
           <span className="batch-no-exif-badge">No EXIF</span>
         )}
       </button>
+
+      {showMultiSelectControls && (
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={isSelected}
+          className={`batch-thumb-check ${isSelected ? 'is-checked' : ''}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleSelectPhoto(id, event.shiftKey);
+          }}
+          aria-label={
+            isSelected
+              ? `Remove ${fileName} from selection`
+              : `Add ${fileName} to selection`
+          }
+          title={
+            isSelected
+              ? `Remove ${fileName} from selection`
+              : `Add ${fileName} to selection (Shift+click for range)`
+          }
+        >
+          {isSelected && <Check size={11} strokeWidth={2.75} />}
+        </button>
+      )}
 
       <button
         type="button"
@@ -80,7 +131,13 @@ const BatchThumbItem = memo(function BatchThumbItem({
 export function BatchStrip({
   photos,
   activePhotoId,
+  selectedPhotoIds,
+  isSelectMode,
   onSelectPhoto,
+  onToggleSelectPhoto,
+  onToggleSelectMode,
+  onSelectAll,
+  onClearSelection,
   onRemovePhoto,
   onClearAll,
 }: BatchStripProps) {
@@ -126,10 +183,14 @@ export function BatchStrip({
   const activeIndex = activePhotoId
     ? Math.max(0, photos.findIndex((photo) => photo.id === activePhotoId))
     : 0;
+  const selectedIdSet = new Set(selectedPhotoIds);
+  const selectedCount = selectedPhotoIds.length;
+  const showMultiSelectControls = photos.length > 1;
+  const showSelectionTray = isSelectMode || selectedCount > 0;
 
   return (
     <section
-      className="batch-strip"
+      className={`batch-strip ${showSelectionTray ? 'is-selecting' : ''}`}
       aria-label="Batch photos"
       aria-keyshortcuts={photos.length > 1 ? 'ArrowLeft ArrowRight' : undefined}
     >
@@ -145,15 +206,58 @@ export function BatchStrip({
               {activeIndex + 1} / {photos.length} · ← →
             </span>
           )}
+          {selectedCount > 0 ? (
+            <span className="batch-selection-pill">
+              {selectedCount} selected
+            </span>
+          ) : (
+            isSelectMode && (
+              <span className="batch-selection-hint">
+                Click thumbnails to select
+              </span>
+            )
+          )}
         </div>
         {photos.length > 1 && (
-          <button
-            type="button"
-            className="batch-clear-btn"
-            onClick={onClearAll}
-          >
-            Clear all
-          </button>
+          <div className="batch-strip-actions">
+            {showSelectionTray ? (
+              <>
+                {selectedCount < photos.length && (
+                  <button
+                    type="button"
+                    className="batch-action-btn"
+                    onClick={onSelectAll}
+                  >
+                    Select all
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="batch-action-btn"
+                  onClick={onClearSelection}
+                >
+                  {selectedCount > 0 ? 'Clear selection' : 'Cancel'}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="batch-action-btn"
+                onClick={onToggleSelectMode}
+                title="Select multiple Source Photos to edit Metadata together"
+              >
+                <CheckSquare size={12} />
+                <span>Select</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="batch-clear-btn"
+              onClick={onClearAll}
+            >
+              Clear all
+            </button>
+          </div>
         )}
       </div>
 
@@ -169,7 +273,10 @@ export function BatchStrip({
               thumbSrc={thumbSrc}
               hasExtractedExif={photo.hasExtractedExif}
               isActive={photo.id === activePhotoId}
+              isSelected={selectedIdSet.has(photo.id)}
+              showMultiSelectControls={showMultiSelectControls}
               onSelectPhoto={onSelectPhoto}
+              onToggleSelectPhoto={onToggleSelectPhoto}
               onRemovePhoto={onRemovePhoto}
               registerItemRef={registerItemRef}
             />

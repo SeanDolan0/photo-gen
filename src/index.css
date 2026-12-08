@@ -760,13 +760,21 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 8px;
 }
 
 .batch-strip-title-group {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.batch-strip-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .batch-strip-count {
@@ -782,6 +790,46 @@ textarea {
   font-size: 10.5px;
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
+}
+
+.batch-selection-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-tint);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.batch-selection-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.batch-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: 4px;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.batch-action-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--bg-stage);
 }
 
 .batch-clear-btn {
@@ -824,6 +872,10 @@ textarea {
 
 .batch-thumb-item:hover {
   border-color: var(--border-strong);
+}
+
+.batch-thumb-item.is-selected {
+  border-color: var(--accent-border);
 }
 
 .batch-thumb-item.is-active {
@@ -870,6 +922,37 @@ textarea {
   letter-spacing: 0.01em;
 }
 
+.batch-thumb-check {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 4px;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  background: rgba(24, 25, 23, 0.5);
+  color: var(--accent-contrast);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.batch-thumb-item:hover .batch-thumb-check,
+.batch-thumb-item:focus-within .batch-thumb-check,
+.batch-strip.is-selecting .batch-thumb-check,
+.batch-thumb-check.is-checked {
+  opacity: 1;
+}
+
+.batch-thumb-check.is-checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 1px 3px rgba(24, 25, 23, 0.25);
+}
+
 .batch-thumb-remove {
   position: absolute;
   top: -6px;
@@ -891,7 +974,38 @@ textarea {
 
 .batch-thumb-item:hover .batch-thumb-remove,
 .batch-thumb-item:focus-within .batch-thumb-remove,
-.batch-thumb-item.is-active .batch-thumb-remove {
+.batch-thumb-item.is-active .batch-thumb-check {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 4px;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  background: rgba(24, 25, 23, 0.5);
+  color: var(--accent-contrast);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.batch-thumb-item:hover .batch-thumb-check,
+.batch-thumb-item:focus-within .batch-thumb-check,
+.batch-strip.is-selecting .batch-thumb-check,
+.batch-thumb-check.is-checked {
+  opacity: 1;
+}
+
+.batch-thumb-check.is-checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 1px 3px rgba(24, 25, 23, 0.25);
+}
+
+.batch-thumb-remove {
   opacity: 1;
 }
 
@@ -1441,6 +1555,37 @@ textarea {
   background: var(--amber-bg);
   border: 1px solid var(--amber-border);
   color: var(--amber-text);
+}
+
+.source-badge.is-mixed {
+  background: var(--accent-tint);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-ink);
+}
+
+.meta-selection-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-tint);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-ink);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.meta-selection-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.meta-selection-summary svg {
+  flex-shrink: 0;
 }
 
 .meta-reset-btn,

@@ -130,10 +130,60 @@ export function formatCaptureDate(
   }
 }
 
+export type EditableMetadataFieldKey = Exclude<keyof ExifMetadata, 'captureDateIso'>;
+
+export interface SelectionFieldState {
+  sharedValue: string;
+  isMixed: boolean;
+  isOverridden: boolean;
+  hasExifSource: boolean;
+}
+
 export function resolveEffectiveMetadata(photo: SourcePhoto): ExifMetadata {
   return {
     ...photo.exif,
     ...photo.overrides,
+  };
+}
+
+export function resolveSelectionFieldState(
+  photos: SourcePhoto[],
+  key: EditableMetadataFieldKey
+): SelectionFieldState {
+  if (photos.length === 0) {
+    return {
+      sharedValue: '',
+      isMixed: false,
+      isOverridden: false,
+      hasExifSource: false,
+    };
+  }
+
+  const firstValue = resolveEffectiveMetadata(photos[0])[key];
+  let isMixed = false;
+  let isOverridden = false;
+  let hasExifSource = false;
+
+  for (let i = 0; i < photos.length; i += 1) {
+    const photo = photos[i];
+    if (i > 0 && resolveEffectiveMetadata(photo)[key] !== firstValue) {
+      isMixed = true;
+    }
+    if (photo.overrides[key] !== undefined) {
+      isOverridden = true;
+    }
+    const sourceVal =
+      key === 'captureDateText' ? photo.exif.captureDateIso : photo.exif[key];
+    if (sourceVal) {
+      hasExifSource = true;
+    }
+  }
+
+  return {
+    sharedValue: isMixed ? '' : firstValue,
+    isMixed,
+    isOverridden,
+    hasExifSource,
   };
 }
 

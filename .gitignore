@@ -2,3 +2,11 @@ node_modules
 dist
 .DS_Store
 *.local
+
+# Impeccable skill / local agent tooling
+.agents/
+.codex/
+.github/agents/impeccable-*.agent.md
+.github/hooks/impeccable.json
+.github/skills/impeccable/
+skills-lock.json

@@ -28,6 +28,7 @@ import {
   evictPreviewCache,
   scheduleNeighborPrefetch,
 } from './lib/previewCache';
+import { updateDocumentFavicon } from './lib/favicon';
 import {
   loadCustomPresets,
   loadExportSettings,
@@ -80,10 +81,42 @@ function createPresetId(): string {
   return `preset-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function getRangePhotoIds(
+  photos: SourcePhoto[],
+  anchorId: string | null,
+  targetId: string
+): string[] {
+  const targetIndex = photos.findIndex((item) => item.id === targetId);
+  if (targetIndex < 0) return [];
+  const anchorIndex = anchorId
+    ? photos.findIndex((item) => item.id === anchorId)
+    : -1;
+  const start = anchorIndex >= 0 ? Math.min(anchorIndex, targetIndex) : targetIndex;
+  const end = anchorIndex >= 0 ? Math.max(anchorIndex, targetIndex) : targetIndex;
+  return photos.slice(start, end + 1).map((item) => item.id);
+}
+
+function applyOverridePatch(
+  photo: SourcePhoto,
+  key: keyof ExifMetadata,
+  value: string
+): SourcePhoto {
+  const nextOverrides = { ...photo.overrides };
+  if (photo.exif[key] === '' && value === '') {
+    delete nextOverrides[key];
+  } else {
+    nextOverrides[key] = value as never;
+  }
+  return { ...photo, overrides: nextOverrides };
+}
+
 /** Root Studio application shell managing Source Photos, framing state, and exports. */
 export function App() {
   const [photos, setPhotos] = useState<SourcePhoto[]>([]);
   const [activePhotoId, setActivePhotoId] = useState<string | null>(null);
+  const [selectedPhotoIds, setSelectedPhotoIds] = useState<string[]>([]);
+  const [selectionAnchorId, setSelectionAnchorId] = useState<string | null>(null);
+  const [isSelectMode, setIsSelectMode] = useState(false);
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('batch');
   const [theme, setTheme] = useState<ThemeMode>(() => loadThemeMode());
 
@@ -108,6 +141,14 @@ export function App() {
 
   const photosRef = useRef<SourcePhoto[]>(photos);
   photosRef.current = photos;
+  const activePhotoIdRef = useRef<string | null>(activePhotoId);
+  activePhotoIdRef.current = activePhotoId;
+  const selectedPhotoIdsRef = useRef<string[]>(selectedPhotoIds);
+  selectedPhotoIdsRef.current = selectedPhotoIds;
+  const selectionAnchorIdRef = useRef<string | null>(selectionAnchorId);
+  selectionAnchorIdRef.current = selectionAnchorId;
+  const isSelectModeRef = useRef<boolean>(isSelectMode);
+  isSelectModeRef.current = isSelectMode;
   const uploadSessionRef = useRef(0);
 
   useEffect(() => {
@@ -129,6 +170,7 @@ export function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     saveThemeMode(theme);
+    updateDocumentFavicon(theme);
   }, [theme]);
 
   // Revoke all remaining object URLs and cached bitmaps on unmount.
@@ -150,16 +192,35 @@ export function App() {
 
   const activePhoto = activePhotoIndex >= 0 ? photos[activePhotoIndex] : null;
 
+  const selectedPhotos = useMemo(() => {
+    if (workspaceMode !== 'batch' || selectedPhotoIds.length === 0) return [];
+    const idSet = new Set(selectedPhotoIds);
+    return photos.filter((photo) => idSet.has(photo.id));
+  }, [photos, selectedPhotoIds, workspaceMode]);
+
   // Pre-warm nearby preview bitmaps in the background for instant arrow-key stepping.
   useEffect(() => {
     scheduleNeighborPrefetch(photos, activePhotoIndex);
   }, [photos, activePhotoIndex]);
 
-  // Navigate between loaded Source Photos with Left/Right arrow keys.
+  // Navigate between loaded Source Photos with Left/Right arrow keys, and clear selection with Escape.
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+
       if (
-        event.defaultPrevented ||
+        event.key === 'Escape' &&
+        (selectedPhotoIdsRef.current.length > 0 || isSelectModeRef.current) &&
+        !isArrowKeyNavIgnoredTarget(event.target)
+      ) {
+        event.preventDefault();
+        setSelectedPhotoIds([]);
+        setSelectionAnchorId(null);
+        setIsSelectMode(false);
+        return;
+      }
+
+      if (
         event.metaKey ||
         event.ctrlKey ||
         event.altKey ||
@@ -306,6 +367,18 @@ export function App() {
         const fallback = next[Math.min(removedIndex, next.length - 1)];
         return fallback.id;
       });
+      if (next.length <= 1) {
+        setSelectedPhotoIds([]);
+        setSelectionAnchorId(null);
+        setIsSelectMode(false);
+      } else {
+        setSelectedPhotoIds((currentSelected) =>
+          currentSelected.filter((selectedId) => selectedId !== id)
+        );
+        setSelectionAnchorId((currentAnchor) =>
+          currentAnchor === id ? null : currentAnchor
+        );
+      }
       return next;
     });
   }, []);
@@ -320,6 +393,93 @@ export function App() {
       return [];
     });
     setActivePhotoId(null);
+    setSelectedPhotoIds([]);
+    setSelectionAnchorId(null);
+    setIsSelectMode(false);
+  }, []);
+
+  const handleToggleSelectPhoto = useCallback((id: string, shiftKey = false) => {
+    if (shiftKey) {
+      const rangeIds = getRangePhotoIds(
+        photosRef.current,
+        selectionAnchorIdRef.current ?? activePhotoIdRef.current,
+        id
+      );
+      setSelectedPhotoIds((prev) => Array.from(new Set([...prev, ...rangeIds])));
+      setSelectionAnchorId(id);
+      setActivePhotoId(id);
+      return;
+    }
+
+    const wasSelected = selectedPhotoIdsRef.current.includes(id);
+    if (wasSelected) {
+      setSelectedPhotoIds((prev) => prev.filter((item) => item !== id));
+    } else {
+      setSelectedPhotoIds((prev) => [...prev, id]);
+      setSelectionAnchorId(id);
+      setActivePhotoId(id);
+    }
+  }, []);
+
+  const handleSelectPhoto = useCallback(
+    (
+      id: string,
+      modifiers?: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }
+    ) => {
+      if (isSelectModeRef.current) {
+        handleToggleSelectPhoto(id, Boolean(modifiers?.shiftKey));
+        return;
+      }
+
+      if (modifiers?.shiftKey) {
+        const rangeIds = getRangePhotoIds(
+          photosRef.current,
+          selectionAnchorIdRef.current ?? activePhotoIdRef.current,
+          id
+        );
+        setSelectedPhotoIds((prev) =>
+          modifiers.ctrlKey || modifiers.metaKey
+            ? Array.from(new Set([...prev, ...rangeIds]))
+            : rangeIds
+        );
+        setActivePhotoId(id);
+        return;
+      }
+
+      if (modifiers?.ctrlKey || modifiers?.metaKey) {
+        const currentActive = activePhotoIdRef.current;
+        if (
+          selectedPhotoIdsRef.current.length === 0 &&
+          currentActive &&
+          currentActive !== id
+        ) {
+          setSelectedPhotoIds([currentActive, id]);
+          setSelectionAnchorId(id);
+          setActivePhotoId(id);
+        } else {
+          handleToggleSelectPhoto(id, false);
+        }
+        return;
+      }
+
+      setActivePhotoId(id);
+      setSelectionAnchorId(id);
+    },
+    [handleToggleSelectPhoto]
+  );
+
+  const handleToggleSelectMode = useCallback(() => {
+    setIsSelectMode((prev) => !prev);
+  }, []);
+
+  const handleSelectAllPhotos = useCallback(() => {
+    setSelectedPhotoIds(photosRef.current.map((photo) => photo.id));
+  }, []);
+
+  const handleClearSelection = useCallback(() => {
+    setSelectedPhotoIds([]);
+    setSelectionAnchorId(null);
+    setIsSelectMode(false);
   }, []);
 
   const handleUpdateFrameSettings = useCallback(
@@ -390,29 +550,26 @@ export function App() {
     setCustomPresets((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
-  const handleUpdatePhotoOverride = useCallback(
-    (photoId: string, key: keyof ExifMetadata, value: string) => {
+  const handleUpdatePhotosOverride = useCallback(
+    (photoIds: string[], key: keyof ExifMetadata, value: string) => {
+      if (photoIds.length === 0) return;
+      const idSet = new Set(photoIds);
       setPhotos((prev) =>
-        prev.map((photo) => {
-          if (photo.id !== photoId) return photo;
-          const nextOverrides = { ...photo.overrides };
-          if (photo.exif[key] === '' && value === '') {
-            delete nextOverrides[key];
-          } else {
-            nextOverrides[key] = value as never;
-          }
-          return { ...photo, overrides: nextOverrides };
-        })
+        prev.map((photo) =>
+          idSet.has(photo.id) ? applyOverridePatch(photo, key, value) : photo
+        )
       );
     },
     []
   );
 
-  const handleResetPhotoOverride = useCallback(
-    (photoId: string, key?: keyof ExifMetadata) => {
+  const handleResetPhotosOverride = useCallback(
+    (photoIds: string[], key?: keyof ExifMetadata) => {
+      if (photoIds.length === 0) return;
+      const idSet = new Set(photoIds);
       setPhotos((prev) =>
         prev.map((photo) => {
-          if (photo.id !== photoId) return photo;
+          if (!idSet.has(photo.id)) return photo;
           if (!key) {
             return { ...photo, overrides: {} };
           }
@@ -428,15 +585,7 @@ export function App() {
   const handleApplyFieldToAllPhotos = useCallback(
     (key: 'titleLocation' | 'handleCredit', value: string) => {
       setPhotos((prev) =>
-        prev.map((photo) => {
-          const nextOverrides = { ...photo.overrides };
-          if (photo.exif[key] === '' && value === '') {
-            delete nextOverrides[key];
-          } else {
-            nextOverrides[key] = value;
-          }
-          return { ...photo, overrides: nextOverrides };
-        })
+        prev.map((photo) => applyOverridePatch(photo, key, value))
       );
     },
     []
@@ -630,7 +779,13 @@ export function App() {
                 <BatchStrip
                   photos={photos}
                   activePhotoId={activePhoto.id}
-                  onSelectPhoto={setActivePhotoId}
+                  selectedPhotoIds={selectedPhotoIds}
+                  isSelectMode={isSelectMode}
+                  onSelectPhoto={handleSelectPhoto}
+                  onToggleSelectPhoto={handleToggleSelectPhoto}
+                  onToggleSelectMode={handleToggleSelectMode}
+                  onSelectAll={handleSelectAllPhotos}
+                  onClearSelection={handleClearSelection}
                   onRemovePhoto={handleRemovePhoto}
                   onClearAll={handleClearAllPhotos}
                 />
@@ -658,6 +813,7 @@ export function App() {
           workspaceMode={workspaceMode}
           photosCount={photos.length}
           activePhoto={activePhoto}
+          selectedPhotos={selectedPhotos}
           frameSettings={frameSettings}
           panoramaSettings={panoramaSettings}
           exportSettings={exportSettings}
@@ -671,9 +827,10 @@ export function App() {
           onApplyCustomPreset={handleApplyCustomPreset}
           onSaveCustomPreset={handleSaveCustomPreset}
           onDeleteCustomPreset={handleDeleteCustomPreset}
-          onUpdatePhotoOverride={handleUpdatePhotoOverride}
-          onResetPhotoOverride={handleResetPhotoOverride}
+          onUpdatePhotosOverride={handleUpdatePhotosOverride}
+          onResetPhotosOverride={handleResetPhotosOverride}
           onApplyFieldToAllPhotos={handleApplyFieldToAllPhotos}
+          onClearSelection={handleClearSelection}
           onExport={handleExport}
         />
       </div>

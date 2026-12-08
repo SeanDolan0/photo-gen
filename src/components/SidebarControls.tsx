@@ -3,6 +3,7 @@ import {
   BookmarkPlus,
   Camera,
   Check,
+  CheckSquare,
   Columns3,
   CopyCheck,
   Download,
@@ -17,7 +18,11 @@ import {
 } from 'lucide-react';
 import type { ExportProgress } from '../lib/exportEngine';
 import { suggestPanoramaSlideCount } from '../lib/layoutMath';
-import { formatCaptureDate, resolveEffectiveMetadata } from '../lib/metadataFormat';
+import {
+  formatCaptureDate,
+  resolveSelectionFieldState,
+  type EditableMetadataFieldKey,
+} from '../lib/metadataFormat';
 import { BUILTIN_PRESETS, MATTE_SWATCHES } from '../lib/presets';
 import type {
   AspectMode,
@@ -41,6 +46,7 @@ export interface SidebarControlsProps {
   workspaceMode: WorkspaceMode;
   photosCount: number;
   activePhoto: SourcePhoto | null;
+  selectedPhotos: SourcePhoto[];
   frameSettings: FrameStyleSettings;
   panoramaSettings: PanoramaSettings;
   exportSettings: ExportSettings;
@@ -54,13 +60,14 @@ export interface SidebarControlsProps {
   onApplyCustomPreset: (preset: CustomPreset) => void;
   onSaveCustomPreset: (name: string) => void;
   onDeleteCustomPreset: (id: string) => void;
-  onUpdatePhotoOverride: (
-    photoId: string,
+  onUpdatePhotosOverride: (
+    photoIds: string[],
     key: keyof ExifMetadata,
     value: string
   ) => void;
-  onResetPhotoOverride: (photoId: string, key?: keyof ExifMetadata) => void;
+  onResetPhotosOverride: (photoIds: string[], key?: keyof ExifMetadata) => void;
   onApplyFieldToAllPhotos: (key: 'titleLocation' | 'handleCredit', value: string) => void;
+  onClearSelection: () => void;
   onExport: () => void;
 }
 
@@ -118,6 +125,7 @@ interface EditableMetadataFieldProps {
   label: string;
   value: string;
   placeholder: string;
+  isMixed?: boolean;
   isOverridden: boolean;
   hasExifSource: boolean;
   onChange: (value: string) => void;
@@ -130,6 +138,7 @@ function EditableMetadataField({
   label,
   value,
   placeholder,
+  isMixed = false,
   isOverridden,
   hasExifSource,
   onChange,
@@ -143,9 +152,10 @@ function EditableMetadataField({
           {label}
         </label>
         <div className="meta-field-badges">
+          {isMixed && <span className="source-badge is-mixed">Mixed</span>}
           {isOverridden ? (
             <span className="source-badge is-override">Edited</span>
-          ) : hasExifSource ? (
+          ) : !isMixed && hasExifSource ? (
             <span className="source-badge is-exif">EXIF</span>
           ) : null}
           {isOverridden && (
@@ -174,11 +184,82 @@ function EditableMetadataField({
   );
 }
 
+interface MetadataFieldSpec {
+  id: string;
+  key: EditableMetadataFieldKey;
+  label: string;
+  placeholder: string;
+}
+
+const METADATA_FIELD_SPECS: Record<EditableMetadataFieldKey, MetadataFieldSpec> = {
+  cameraMake: {
+    id: 'meta-camera-make',
+    key: 'cameraMake',
+    label: 'Make',
+    placeholder: 'e.g. Fujifilm',
+  },
+  cameraModel: {
+    id: 'meta-camera-model',
+    key: 'cameraModel',
+    label: 'Camera',
+    placeholder: 'e.g. X-T5',
+  },
+  lensModel: {
+    id: 'meta-lens',
+    key: 'lensModel',
+    label: 'Lens',
+    placeholder: 'e.g. XF 35mm f/1.4 R',
+  },
+  focalLength: {
+    id: 'meta-focal',
+    key: 'focalLength',
+    label: 'Focal Length',
+    placeholder: '35mm',
+  },
+  aperture: {
+    id: 'meta-aperture',
+    key: 'aperture',
+    label: 'Aperture',
+    placeholder: 'f/2.0',
+  },
+  shutterSpeed: {
+    id: 'meta-shutter',
+    key: 'shutterSpeed',
+    label: 'Shutter',
+    placeholder: '1/500s',
+  },
+  iso: {
+    id: 'meta-iso',
+    key: 'iso',
+    label: 'ISO',
+    placeholder: 'ISO 160',
+  },
+  captureDateText: {
+    id: 'meta-date',
+    key: 'captureDateText',
+    label: 'Capture Date',
+    placeholder: 'e.g. Dec 7, 2026',
+  },
+  titleLocation: {
+    id: 'meta-title',
+    key: 'titleLocation',
+    label: 'Title / Location',
+    placeholder: 'e.g. Kyoto Dusk',
+  },
+  handleCredit: {
+    id: 'meta-handle',
+    key: 'handleCredit',
+    label: 'Handle / Credit',
+    placeholder: 'e.g. @yourhandle',
+  },
+};
+
 /** Right studio control panel for Presets, Matte, Panorama Split, Typography, Metadata, and Export. */
 export function SidebarControls({
   workspaceMode,
   photosCount,
   activePhoto,
+  selectedPhotos,
   frameSettings,
   panoramaSettings,
   exportSettings,
@@ -192,9 +273,10 @@ export function SidebarControls({
   onApplyCustomPreset,
   onSaveCustomPreset,
   onDeleteCustomPreset,
-  onUpdatePhotoOverride,
-  onResetPhotoOverride,
+  onUpdatePhotosOverride,
+  onResetPhotosOverride,
   onApplyFieldToAllPhotos,
+  onClearSelection,
   onExport,
 }: SidebarControlsProps) {
   const [presetNameInput, setPresetNameInput] = useState('');
@@ -220,12 +302,19 @@ export function SidebarControls({
     onUpdatePanoramaSettings({ slideCount: suggested });
   };
 
-  const effectiveMeta = activePhoto ? resolveEffectiveMetadata(activePhoto) : null;
-  const hasAnyOverrides =
-    activePhoto !== null && Object.keys(activePhoto.overrides).length > 0;
+  const isMultiEdit = workspaceMode === 'batch' && selectedPhotos.length >= 2;
+  const targetPhotos = isMultiEdit
+    ? selectedPhotos
+    : activePhoto
+      ? [activePhoto]
+      : [];
+  const targetIds = targetPhotos.map((photo) => photo.id);
+  const hasAnyOverrides = targetPhotos.some(
+    (photo) => Object.keys(photo.overrides).length > 0
+  );
 
   const formattedExifDate =
-    activePhoto && activePhoto.exif.captureDateIso
+    !isMultiEdit && activePhoto && activePhoto.exif.captureDateIso
       ? formatCaptureDate(
           activePhoto.exif.captureDateIso,
           '',
@@ -257,6 +346,53 @@ export function SidebarControls({
     window.setTimeout(() => {
       setAppliedAllField((prev) => (prev === key ? null : prev));
     }, 1500);
+  };
+
+  const renderField = (key: EditableMetadataFieldKey) => {
+    const spec = METADATA_FIELD_SPECS[key];
+    const state = resolveSelectionFieldState(targetPhotos, key);
+
+    let placeholder = spec.placeholder;
+    if (key === 'captureDateText' && formattedExifDate) {
+      placeholder = formattedExifDate;
+    }
+    if (state.isMixed) {
+      placeholder = 'Mixed values — type to apply to selected';
+    }
+
+    const showApplyAll =
+      !isMultiEdit &&
+      photosCount > 1 &&
+      workspaceMode === 'batch' &&
+      (key === 'titleLocation' || key === 'handleCredit');
+
+    const extraAction = showApplyAll ? (
+      <button
+        type="button"
+        className="btn-apply-all"
+        onClick={() => handleApplyToAll(key, state.sharedValue)}
+        title={`Apply ${spec.label} to all photos in Batch`}
+      >
+        <CopyCheck size={11} />
+        <span>{appliedAllField === key ? 'Applied' : 'Apply all'}</span>
+      </button>
+    ) : undefined;
+
+    return (
+      <EditableMetadataField
+        key={spec.key}
+        id={spec.id}
+        label={spec.label}
+        value={state.sharedValue}
+        placeholder={placeholder}
+        isMixed={state.isMixed}
+        isOverridden={state.isOverridden}
+        hasExifSource={state.hasExifSource}
+        onChange={(value) => onUpdatePhotosOverride(targetIds, spec.key, value)}
+        onReset={() => onResetPhotosOverride(targetIds, spec.key)}
+        extraAction={extraAction}
+      />
+    );
   };
 
   return (
@@ -741,11 +877,11 @@ export function SidebarControls({
               <Camera size={15} />
               <h2>Metadata Block</h2>
             </div>
-            {activePhoto && hasAnyOverrides && (
+            {targetIds.length > 0 && hasAnyOverrides && (
               <button
                 type="button"
                 className="btn-inline-muted"
-                onClick={() => onResetPhotoOverride(activePhoto.id)}
+                onClick={() => onResetPhotosOverride(targetIds)}
               >
                 <RotateCcw size={12} />
                 <span>Reset to EXIF</span>
@@ -770,195 +906,63 @@ export function SidebarControls({
             })}
           </div>
 
-          {activePhoto && effectiveMeta ? (
+          {workspaceMode === 'batch' && selectedPhotos.length > 0 && (
+            <div className="meta-selection-banner" role="status">
+              <div className="meta-selection-summary">
+                <CheckSquare size={14} />
+                <span>
+                  {isMultiEdit
+                    ? `Editing ${selectedPhotos.length} selected Source Photos`
+                    : '1 selected · select another to edit together'}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="btn-inline-accent"
+                onClick={onClearSelection}
+              >
+                Clear
+              </button>
+            </div>
+          )}
+
+          {targetPhotos.length > 0 ? (
             <div className="meta-fields-stack">
-              <div className="meta-fields-grid">
-                <EditableMetadataField
-                  id="meta-camera-make"
-                  label="Make"
-                  value={effectiveMeta.cameraMake}
-                  placeholder="e.g. Fujifilm"
-                  isOverridden={activePhoto.overrides.cameraMake !== undefined}
-                  hasExifSource={Boolean(activePhoto.exif.cameraMake)}
-                  onChange={(value) =>
-                    onUpdatePhotoOverride(activePhoto.id, 'cameraMake', value)
-                  }
-                  onReset={() =>
-                    onResetPhotoOverride(activePhoto.id, 'cameraMake')
-                  }
-                />
-                <EditableMetadataField
-                  id="meta-camera-model"
-                  label="Camera"
-                  value={effectiveMeta.cameraModel}
-                  placeholder="e.g. X-T5"
-                  isOverridden={activePhoto.overrides.cameraModel !== undefined}
-                  hasExifSource={Boolean(activePhoto.exif.cameraModel)}
-                  onChange={(value) =>
-                    onUpdatePhotoOverride(activePhoto.id, 'cameraModel', value)
-                  }
-                  onReset={() =>
-                    onResetPhotoOverride(activePhoto.id, 'cameraModel')
-                  }
-                />
-              </div>
-
-              <EditableMetadataField
-                id="meta-lens"
-                label="Lens"
-                value={effectiveMeta.lensModel}
-                placeholder="e.g. XF 35mm f/1.4 R"
-                isOverridden={activePhoto.overrides.lensModel !== undefined}
-                hasExifSource={Boolean(activePhoto.exif.lensModel)}
-                onChange={(value) =>
-                  onUpdatePhotoOverride(activePhoto.id, 'lensModel', value)
-                }
-                onReset={() => onResetPhotoOverride(activePhoto.id, 'lensModel')}
-              />
-
-              <div className="meta-fields-grid">
-                <EditableMetadataField
-                  id="meta-focal"
-                  label="Focal Length"
-                  value={effectiveMeta.focalLength}
-                  placeholder="35mm"
-                  isOverridden={activePhoto.overrides.focalLength !== undefined}
-                  hasExifSource={Boolean(activePhoto.exif.focalLength)}
-                  onChange={(value) =>
-                    onUpdatePhotoOverride(activePhoto.id, 'focalLength', value)
-                  }
-                  onReset={() =>
-                    onResetPhotoOverride(activePhoto.id, 'focalLength')
-                  }
-                />
-                <EditableMetadataField
-                  id="meta-aperture"
-                  label="Aperture"
-                  value={effectiveMeta.aperture}
-                  placeholder="f/2.0"
-                  isOverridden={activePhoto.overrides.aperture !== undefined}
-                  hasExifSource={Boolean(activePhoto.exif.aperture)}
-                  onChange={(value) =>
-                    onUpdatePhotoOverride(activePhoto.id, 'aperture', value)
-                  }
-                  onReset={() => onResetPhotoOverride(activePhoto.id, 'aperture')}
-                />
-                <EditableMetadataField
-                  id="meta-shutter"
-                  label="Shutter"
-                  value={effectiveMeta.shutterSpeed}
-                  placeholder="1/500s"
-                  isOverridden={activePhoto.overrides.shutterSpeed !== undefined}
-                  hasExifSource={Boolean(activePhoto.exif.shutterSpeed)}
-                  onChange={(value) =>
-                    onUpdatePhotoOverride(activePhoto.id, 'shutterSpeed', value)
-                  }
-                  onReset={() =>
-                    onResetPhotoOverride(activePhoto.id, 'shutterSpeed')
-                  }
-                />
-                <EditableMetadataField
-                  id="meta-iso"
-                  label="ISO"
-                  value={effectiveMeta.iso}
-                  placeholder="ISO 160"
-                  isOverridden={activePhoto.overrides.iso !== undefined}
-                  hasExifSource={Boolean(activePhoto.exif.iso)}
-                  onChange={(value) =>
-                    onUpdatePhotoOverride(activePhoto.id, 'iso', value)
-                  }
-                  onReset={() => onResetPhotoOverride(activePhoto.id, 'iso')}
-                />
-              </div>
-
-              <EditableMetadataField
-                id="meta-date"
-                label="Capture Date"
-                value={effectiveMeta.captureDateText}
-                placeholder={formattedExifDate || 'e.g. Dec 7, 2026'}
-                isOverridden={activePhoto.overrides.captureDateText !== undefined}
-                hasExifSource={Boolean(activePhoto.exif.captureDateIso)}
-                onChange={(value) =>
-                  onUpdatePhotoOverride(activePhoto.id, 'captureDateText', value)
-                }
-                onReset={() =>
-                  onResetPhotoOverride(activePhoto.id, 'captureDateText')
-                }
-              />
-
-              <EditableMetadataField
-                id="meta-title"
-                label="Title / Location"
-                value={effectiveMeta.titleLocation}
-                placeholder="e.g. Kyoto Dusk"
-                isOverridden={activePhoto.overrides.titleLocation !== undefined}
-                hasExifSource={Boolean(activePhoto.exif.titleLocation)}
-                onChange={(value) =>
-                  onUpdatePhotoOverride(activePhoto.id, 'titleLocation', value)
-                }
-                onReset={() =>
-                  onResetPhotoOverride(activePhoto.id, 'titleLocation')
-                }
-                extraAction={
-                  photosCount > 1 && workspaceMode === 'batch' ? (
-                    <button
-                      type="button"
-                      className="btn-apply-all"
-                      onClick={() =>
-                        handleApplyToAll(
-                          'titleLocation',
-                          effectiveMeta.titleLocation
-                        )
-                      }
-                      title="Apply Title / Location to all photos in Batch"
-                    >
-                      <CopyCheck size={11} />
-                      <span>
-                        {appliedAllField === 'titleLocation'
-                          ? 'Applied'
-                          : 'Apply all'}
-                      </span>
-                    </button>
-                  ) : null
-                }
-              />
-
-              <EditableMetadataField
-                id="meta-handle"
-                label="Handle / Credit"
-                value={effectiveMeta.handleCredit}
-                placeholder="e.g. @yourhandle"
-                isOverridden={activePhoto.overrides.handleCredit !== undefined}
-                hasExifSource={Boolean(activePhoto.exif.handleCredit)}
-                onChange={(value) =>
-                  onUpdatePhotoOverride(activePhoto.id, 'handleCredit', value)
-                }
-                onReset={() =>
-                  onResetPhotoOverride(activePhoto.id, 'handleCredit')
-                }
-                extraAction={
-                  photosCount > 1 && workspaceMode === 'batch' ? (
-                    <button
-                      type="button"
-                      className="btn-apply-all"
-                      onClick={() =>
-                        handleApplyToAll(
-                          'handleCredit',
-                          effectiveMeta.handleCredit
-                        )
-                      }
-                      title="Apply Handle / Credit to all photos in Batch"
-                    >
-                      <CopyCheck size={11} />
-                      <span>
-                        {appliedAllField === 'handleCredit'
-                          ? 'Applied'
-                          : 'Apply all'}
-                      </span>
-                    </button>
-                  ) : null
-                }
-              />
+              {isMultiEdit ? (
+                <>
+                  {renderField('titleLocation')}
+                  {renderField('handleCredit')}
+                  {renderField('captureDateText')}
+                  <div className="meta-fields-grid">
+                    {renderField('cameraMake')}
+                    {renderField('cameraModel')}
+                  </div>
+                  {renderField('lensModel')}
+                  <div className="meta-fields-grid">
+                    {renderField('focalLength')}
+                    {renderField('aperture')}
+                    {renderField('shutterSpeed')}
+                    {renderField('iso')}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="meta-fields-grid">
+                    {renderField('cameraMake')}
+                    {renderField('cameraModel')}
+                  </div>
+                  {renderField('lensModel')}
+                  <div className="meta-fields-grid">
+                    {renderField('focalLength')}
+                    {renderField('aperture')}
+                    {renderField('shutterSpeed')}
+                    {renderField('iso')}
+                  </div>
+                  {renderField('captureDateText')}
+                  {renderField('titleLocation')}
+                  {renderField('handleCredit')}
+                </>
+              )}
             </div>
           ) : (
             <p className="empty-sidebar-note">
