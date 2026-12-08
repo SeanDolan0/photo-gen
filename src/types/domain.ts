@@ -41,6 +41,8 @@ export interface SourcePhoto {
   width: number;
   height: number;
   previewUrl: string;
+  thumbnailUrl?: string | null;
+  renderBlob?: Blob;
   isHeic: boolean;
   exif: ExifMetadata;
   hasExtractedExif: boolean;

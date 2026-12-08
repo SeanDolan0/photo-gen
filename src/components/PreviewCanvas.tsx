@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Maximize2, MoveHorizontal, ZoomIn } from 'lucide-react';
 import type { PanoramaStripLayout } from '../lib/layoutMath';
 import { resolveEffectiveMetadata } from '../lib/metadataFormat';
+import { getCachedPreview, loadPreviewSource } from '../lib/previewCache';
 import {
   ensureFontsLoaded,
   loadImageElement,
@@ -46,15 +47,15 @@ export function PreviewCanvas({
 }: PreviewCanvasProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const imageCacheRef = useRef<{ url: string; img: HTMLImageElement } | null>(null);
+  const fontsReadyRef = useRef(false);
   const dragStateRef = useRef<{
     pointerId: number;
     startX: number;
     startOffset: number;
   } | null>(null);
 
-  const [loadedImage, setLoadedImage] = useState<HTMLImageElement | null>(null);
   const [fontsReadyTick, setFontsReadyTick] = useState(0);
+  const [previewLoadTick, setPreviewLoadTick] = useState(0);
   const [stageSize, setStageSize] = useState<{ width: number; height: number }>({
     width: 800,
     height: 600,
@@ -91,10 +92,12 @@ export function PreviewCanvas({
 
   // Ensure self-hosted fonts are loaded before final typography pass.
   useEffect(() => {
+    if (fontsReadyRef.current) return;
     let cancelled = false;
     ensureFontsLoaded()
       .then(() => {
         if (!cancelled) {
+          fontsReadyRef.current = true;
           setFontsReadyTick((tick) => tick + 1);
         }
       })
@@ -106,45 +109,18 @@ export function PreviewCanvas({
     };
   }, [frameSettings.fontFamily]);
 
-  // Decode/cache HTMLImageElement only when the active photo URL changes.
-  useEffect(() => {
-    let cancelled = false;
-    const cached = imageCacheRef.current;
-    if (cached && cached.url === photo.previewUrl) {
-      setLoadedImage(cached.img);
-      return;
-    }
-
-    loadImageElement(photo.previewUrl)
-      .then((img) => {
-        if (cancelled) return;
-        imageCacheRef.current = { url: photo.previewUrl, img };
-        setLoadedImage(img);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setLoadedImage(null);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [photo.previewUrl]);
-
-  // Render preview onto Canvas via requestAnimationFrame.
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !loadedImage) return;
-
-    const frameId = window.requestAnimationFrame(() => {
+  const drawSourceToCanvas = useCallback(
+    (source: CanvasImageSource) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
       const metadata = resolveEffectiveMetadata(photo);
 
+      let nextLayout: PanoramaStripLayout | null = null;
       if (workspaceMode === 'panorama') {
         const previewSlideWidth = panoramaSettings.slideCount >= 4 ? 720 : 900;
-        const layout = renderPanoramaStripToCanvas(
+        nextLayout = renderPanoramaStripToCanvas(
           canvas,
-          loadedImage,
+          source,
           photo.width,
           photo.height,
           metadata,
@@ -152,38 +128,85 @@ export function PreviewCanvas({
           panoramaSettings,
           previewSlideWidth
         );
-        setRenderMeta({
-          width: canvas.width,
-          height: canvas.height,
-          panoramaLayout: layout,
-        });
       } else {
         renderSingleFrameToCanvas(
           canvas,
-          loadedImage,
+          source,
           photo.width,
           photo.height,
           metadata,
           frameSettings,
           SINGLE_PREVIEW_WIDTH
         );
-        setRenderMeta({
+      }
+
+      setRenderMeta((prev) => {
+        if (
+          prev.width === canvas.width &&
+          prev.height === canvas.height &&
+          prev.panoramaLayout?.slideCount === nextLayout?.slideCount
+        ) {
+          return prev;
+        }
+        return {
           width: canvas.width,
           height: canvas.height,
-          panoramaLayout: null,
-        });
-      }
-    });
+          panoramaLayout: nextLayout,
+        };
+      });
+    },
+    [photo, workspaceMode, frameSettings, panoramaSettings]
+  );
 
-    return () => window.cancelAnimationFrame(frameId);
-  }, [
-    loadedImage,
-    photo,
-    workspaceMode,
-    frameSettings,
-    panoramaSettings,
-    fontsReadyTick,
-  ]);
+  // Render preview onto Canvas via requestAnimationFrame using LRU-cached preview bitmaps.
+  useEffect(() => {
+    let cancelled = false;
+    let frameId = 0;
+
+    const cached = getCachedPreview(photo.id);
+    if (cached) {
+      frameId = window.requestAnimationFrame(() => {
+        if (!cancelled) {
+          drawSourceToCanvas(cached.source);
+        }
+      });
+      return () => {
+        cancelled = true;
+        window.cancelAnimationFrame(frameId);
+      };
+    }
+
+    // Cold cache miss: paint tiny thumbnail immediately if available, while decoding 1920px preview.
+    if (photo.thumbnailUrl) {
+      loadImageElement(photo.thumbnailUrl)
+        .then((thumbImg) => {
+          if (cancelled || getCachedPreview(photo.id)) return;
+          frameId = window.requestAnimationFrame(() => {
+            if (!cancelled && !getCachedPreview(photo.id)) {
+              drawSourceToCanvas(thumbImg);
+            }
+          });
+        })
+        .catch(() => {
+          // Ignore transient thumbnail errors; full preview load follows below.
+        });
+    }
+
+    loadPreviewSource(photo)
+      .then(() => {
+        if (!cancelled) {
+          setPreviewLoadTick((tick) => tick + 1);
+        }
+      })
+      .catch(() => {
+        // Ignore decode cancellation/errors if user switched away.
+      });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [photo, drawSourceToCanvas, fontsReadyTick, previewLoadTick]);
 
   const displayDimensions = useMemo(() => {
     const padX = 48;

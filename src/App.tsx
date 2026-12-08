@@ -24,6 +24,11 @@ import {
   type ExportProgress,
 } from './lib/exportEngine';
 import {
+  clearPreviewCache,
+  evictPreviewCache,
+  scheduleNeighborPrefetch,
+} from './lib/previewCache';
+import {
   loadCustomPresets,
   loadExportSettings,
   loadFrameSettings,
@@ -46,6 +51,27 @@ import type {
   ThemeMode,
   WorkspaceMode,
 } from './types/domain';
+
+const DECODE_CONCURRENCY = 4;
+
+function isArrowKeyNavIgnoredTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  if (tag === 'INPUT') {
+    const type = (target as HTMLInputElement).type.toLowerCase();
+    return (
+      type !== 'checkbox' &&
+      type !== 'radio' &&
+      type !== 'button' &&
+      type !== 'submit' &&
+      type !== 'reset'
+    );
+  }
+  const role = target.getAttribute('role');
+  return role === 'slider' || role === 'textbox';
+}
 
 function createPresetId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -82,6 +108,7 @@ export function App() {
 
   const photosRef = useRef<SourcePhoto[]>(photos);
   photosRef.current = photos;
+  const uploadSessionRef = useRef(0);
 
   useEffect(() => {
     saveFrameSettings(frameSettings);
@@ -104,19 +131,72 @@ export function App() {
     saveThemeMode(theme);
   }, [theme]);
 
-  // Revoke all remaining object URLs on unmount.
+  // Revoke all remaining object URLs and cached bitmaps on unmount.
   useEffect(() => {
     return () => {
+      uploadSessionRef.current += 1;
+      clearPreviewCache();
       for (const photo of photosRef.current) {
         revokeSourcePhoto(photo);
       }
     };
   }, []);
 
-  const activePhoto = useMemo(() => {
-    if (photos.length === 0) return null;
-    return photos.find((item) => item.id === activePhotoId) ?? photos[0];
+  const activePhotoIndex = useMemo(() => {
+    if (photos.length === 0) return -1;
+    const index = photos.findIndex((item) => item.id === activePhotoId);
+    return index >= 0 ? index : 0;
   }, [photos, activePhotoId]);
+
+  const activePhoto = activePhotoIndex >= 0 ? photos[activePhotoIndex] : null;
+
+  // Pre-warm nearby preview bitmaps in the background for instant arrow-key stepping.
+  useEffect(() => {
+    scheduleNeighborPrefetch(photos, activePhotoIndex);
+  }, [photos, activePhotoIndex]);
+
+  // Navigate between loaded Source Photos with Left/Right arrow keys.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.shiftKey
+      ) {
+        return;
+      }
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+        return;
+      }
+      if (photosRef.current.length <= 1) {
+        return;
+      }
+      if (
+        isArrowKeyNavIgnoredTarget(event.target) ||
+        isArrowKeyNavIgnoredTarget(document.activeElement)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      const delta = event.key === 'ArrowRight' ? 1 : -1;
+      setActivePhotoId((prevId) => {
+        const list = photosRef.current;
+        if (list.length === 0) return null;
+        const currentIndex = prevId
+          ? list.findIndex((item) => item.id === prevId)
+          : 0;
+        const safeIndex = currentIndex >= 0 ? currentIndex : 0;
+        const nextIndex = Math.max(0, Math.min(list.length - 1, safeIndex + delta));
+        return list[nextIndex].id;
+      });
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const handleFilesSelected = useCallback(async (fileInput: FileList | File[]) => {
     const allFiles = Array.from(fileInput);
@@ -132,46 +212,79 @@ export function App() {
       return;
     }
 
+    const sessionId = uploadSessionRef.current;
     setErrorMessage(null);
     setIsDecoding(true);
 
-    const decodedPhotos: SourcePhoto[] = [];
     const failedNames: string[] = [];
 
-    // Decode sequentially to keep browser tab memory bounded for HEIC and large Batches.
-    for (let i = 0; i < supported.length; i += 1) {
-      const file = supported[i];
-      const isHeic = /\.(heic|heif)$/i.test(file.name);
+    const appendChunk = (chunk: SourcePhoto[]) => {
+      if (chunk.length === 0) return;
+      if (uploadSessionRef.current !== sessionId) {
+        for (const photo of chunk) {
+          revokeSourcePhoto(photo);
+        }
+        return;
+      }
+      setPhotos((prev) => [...prev, ...chunk]);
+      setActivePhotoId((prevId) => prevId ?? chunk[0].id);
+    };
+
+    // Decode the first photo immediately so the studio preview appears right away.
+    const firstFile = supported[0];
+    const firstIsHeic = /\.(heic|heif)$/i.test(firstFile.name);
+    setDecodingStatus(
+      supported.length === 1
+        ? firstIsHeic
+          ? `Converting HEIC: ${firstFile.name}...`
+          : `Decoding ${firstFile.name}...`
+        : `Decoding 1 of ${supported.length}: ${firstFile.name}...`
+    );
+
+    try {
+      const firstDecoded = await decodeSourcePhoto(firstFile);
+      appendChunk([firstDecoded]);
+    } catch {
+      failedNames.push(firstFile.name);
+    }
+
+    // Stream remaining photos in bounded parallel batches to stay fast and responsive.
+    for (let start = 1; start < supported.length; start += DECODE_CONCURRENCY) {
+      if (uploadSessionRef.current !== sessionId) break;
+      const batch = supported.slice(start, start + DECODE_CONCURRENCY);
+      const end = Math.min(supported.length, start + batch.length);
       setDecodingStatus(
-        supported.length === 1
-          ? isHeic
-            ? `Converting HEIC: ${file.name}...`
-            : `Decoding ${file.name}...`
-          : `Decoding ${i + 1} of ${supported.length}: ${file.name}...`
+        batch.length === 1
+          ? `Decoding ${start + 1} of ${supported.length}: ${batch[0].name}...`
+          : `Decoding ${start + 1}–${end} of ${supported.length}...`
       );
 
-      try {
-        const decoded = await decodeSourcePhoto(file);
-        decodedPhotos.push(decoded);
-      } catch {
-        failedNames.push(file.name);
+      const results = await Promise.allSettled(
+        batch.map((file) => decodeSourcePhoto(file))
+      );
+
+      const chunk: SourcePhoto[] = [];
+      results.forEach((result, idx) => {
+        if (result.status === 'fulfilled') {
+          chunk.push(result.value);
+        } else {
+          failedNames.push(batch[idx].name);
+        }
+      });
+      appendChunk(chunk);
+    }
+
+    if (uploadSessionRef.current === sessionId) {
+      const errors: string[] = [];
+      if (skippedCount > 0) {
+        errors.push(`${skippedCount} unsupported file(s) skipped.`);
       }
-    }
-
-    if (decodedPhotos.length > 0) {
-      setPhotos((prev) => [...prev, ...decodedPhotos]);
-      setActivePhotoId((prevId) => prevId ?? decodedPhotos[0].id);
-    }
-
-    const errors: string[] = [];
-    if (skippedCount > 0) {
-      errors.push(`${skippedCount} unsupported file(s) skipped.`);
-    }
-    if (failedNames.length > 0) {
-      errors.push(`Failed to decode: ${failedNames.join(', ')}.`);
-    }
-    if (errors.length > 0) {
-      setErrorMessage(errors.join(' '));
+      if (failedNames.length > 0) {
+        errors.push(`Failed to decode: ${failedNames.join(', ')}.`);
+      }
+      if (errors.length > 0) {
+        setErrorMessage(errors.join(' '));
+      }
     }
 
     setIsDecoding(false);
@@ -179,6 +292,7 @@ export function App() {
   }, []);
 
   const handleRemovePhoto = useCallback((id: string) => {
+    evictPreviewCache(id);
     setPhotos((prev) => {
       const target = prev.find((item) => item.id === id);
       if (target) {
@@ -197,6 +311,8 @@ export function App() {
   }, []);
 
   const handleClearAllPhotos = useCallback(() => {
+    uploadSessionRef.current += 1;
+    clearPreviewCache();
     setPhotos((prev) => {
       for (const photo of prev) {
         revokeSourcePhoto(photo);

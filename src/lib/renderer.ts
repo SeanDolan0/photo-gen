@@ -77,17 +77,45 @@ function buildRoundedRectPath(
   ctx.closePath();
 }
 
+function getImageSourceDimensions(
+  img: CanvasImageSource,
+  fallbackWidth: number,
+  fallbackHeight: number
+): { width: number; height: number } {
+  if (typeof HTMLImageElement !== 'undefined' && img instanceof HTMLImageElement) {
+    return {
+      width: img.naturalWidth || img.width || fallbackWidth,
+      height: img.naturalHeight || img.height || fallbackHeight,
+    };
+  }
+  if (
+    'width' in img &&
+    'height' in img &&
+    typeof img.width === 'number' &&
+    typeof img.height === 'number'
+  ) {
+    return {
+      width: img.width || fallbackWidth,
+      height: img.height || fallbackHeight,
+    };
+  }
+  return { width: fallbackWidth, height: fallbackHeight };
+}
+
 function drawMatteAndPhoto(
   ctx: CanvasRenderingContext2D,
   canvasWidth: number,
   canvasHeight: number,
   img: CanvasImageSource,
+  photoWidth: number,
+  photoHeight: number,
   photoDrawRect: Rect,
   sourceCrop: Rect | null,
   settings: FrameStyleSettings,
   refDim: number
 ): void {
   ctx.save();
+  ctx.clearRect(0, 0, canvasWidth, canvasHeight);
   ctx.fillStyle = settings.matteColor;
   ctx.fillRect(0, 0, canvasWidth, canvasHeight);
   ctx.restore();
@@ -121,12 +149,15 @@ function drawMatteAndPhoto(
   ctx.imageSmoothingQuality = 'high';
 
   if (sourceCrop) {
+    const srcDims = getImageSourceDimensions(img, photoWidth, photoHeight);
+    const scaleX = srcDims.width / Math.max(1, photoWidth);
+    const scaleY = srcDims.height / Math.max(1, photoHeight);
     ctx.drawImage(
       img,
-      sourceCrop.x,
-      sourceCrop.y,
-      sourceCrop.width,
-      sourceCrop.height,
+      sourceCrop.x * scaleX,
+      sourceCrop.y * scaleY,
+      sourceCrop.width * scaleX,
+      sourceCrop.height * scaleY,
       photoDrawRect.x,
       photoDrawRect.y,
       photoDrawRect.width,
@@ -491,8 +522,12 @@ export function renderSingleFrameToCanvas(
     display.hasAnyText
   );
 
-  canvas.width = layout.canvasWidth;
-  canvas.height = layout.canvasHeight;
+  if (canvas.width !== layout.canvasWidth) {
+    canvas.width = layout.canvasWidth;
+  }
+  if (canvas.height !== layout.canvasHeight) {
+    canvas.height = layout.canvasHeight;
+  }
 
   const ctx = canvas.getContext('2d');
   if (!ctx) {
@@ -505,6 +540,8 @@ export function renderSingleFrameToCanvas(
     layout.canvasWidth,
     layout.canvasHeight,
     img,
+    photoWidth,
+    photoHeight,
     layout.photoRect,
     null,
     settings,
@@ -538,8 +575,12 @@ export function renderPanoramaStripToCanvas(
     display.hasAnyText
   );
 
-  canvas.width = layout.stripWidth;
-  canvas.height = layout.stripHeight;
+  if (canvas.width !== layout.stripWidth) {
+    canvas.width = layout.stripWidth;
+  }
+  if (canvas.height !== layout.stripHeight) {
+    canvas.height = layout.stripHeight;
+  }
 
   const ctx = canvas.getContext('2d');
   if (!ctx) {
@@ -552,6 +593,8 @@ export function renderPanoramaStripToCanvas(
     layout.stripWidth,
     layout.stripHeight,
     img,
+    photoWidth,
+    photoHeight,
     layout.photoDrawRect,
     layout.photoSourceCrop,
     settings,

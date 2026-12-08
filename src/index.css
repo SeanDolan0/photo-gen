@@ -763,12 +763,25 @@ textarea {
   margin-bottom: 8px;
 }
 
+.batch-strip-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .batch-strip-count {
   font-size: 11px;
   font-weight: 600;
   color: var(--text-secondary);
   letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
+}
+
+.batch-strip-position {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
 }
 
 .batch-clear-btn {
@@ -805,6 +818,7 @@ textarea {
   border-radius: 7px;
   background: var(--bg-surface);
   border: 2px solid var(--border-subtle);
+  contain: layout style;
   transition: border-color 0.15s ease;
 }
 
@@ -834,6 +848,12 @@ textarea {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.batch-thumb-placeholder {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-subtle);
 }
 
 .batch-no-exif-badge {
