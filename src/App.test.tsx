@@ -26,4 +26,16 @@ describe('App studio shell', () => {
     expect(screen.getByText(/Slide Count/i)).toBeInTheDocument();
     expect(screen.getByText(/Metadata Placement/i)).toBeInTheDocument();
   });
+
+  it('toggles between light and dark mode and persists preference', () => {
+    render(<App />);
+
+    expect(document.documentElement.dataset.theme).toBe('light');
+    const toggleBtn = screen.getByRole('button', { name: /Switch to dark mode/i });
+    fireEvent.click(toggleBtn);
+
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(screen.getByRole('button', { name: /Switch to light mode/i })).toBeInTheDocument();
+    expect(window.localStorage.getItem('photo-gen.theme.v1')).toBe('"dark"');
+  });
 });

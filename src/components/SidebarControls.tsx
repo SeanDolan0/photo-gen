@@ -263,7 +263,7 @@ export function SidebarControls({
     <aside className="studio-sidebar" aria-label="Studio controls">
       <div className="sidebar-scroll">
         {/* 1. Layout Presets & Custom Presets */}
-        <section className="control-card">
+        <section className="inspector-section">
           <div className="control-card-header">
             <LayoutTemplate size={15} />
             <h2>Layout Presets</h2>
@@ -340,7 +340,7 @@ export function SidebarControls({
         </section>
 
         {/* 2. Matte & Framing */}
-        <section className="control-card">
+        <section className="inspector-section">
           <div className="control-card-header">
             <Frame size={15} />
             <h2>Matte &amp; Framing</h2>
@@ -481,7 +481,7 @@ export function SidebarControls({
 
         {/* 3. Panorama Split (Panorama mode only) */}
         {workspaceMode === 'panorama' && (
-          <section className="control-card">
+          <section className="inspector-section">
             <div className="control-card-header">
               <Columns3 size={15} />
               <h2>Panorama Split</h2>
@@ -625,7 +625,7 @@ export function SidebarControls({
         )}
 
         {/* 4. Typography & Polish */}
-        <section className="control-card">
+        <section className="inspector-section">
           <div className="control-card-header">
             <Type size={15} />
             <h2>Typography &amp; Polish</h2>
@@ -735,7 +735,7 @@ export function SidebarControls({
         </section>
 
         {/* 5. Metadata & Per-Photo Overrides */}
-        <section className="control-card">
+        <section className="inspector-section">
           <div className="control-card-header control-card-header-split">
             <div className="control-card-title-group">
               <Camera size={15} />
@@ -966,9 +966,10 @@ export function SidebarControls({
             </p>
           )}
         </section>
+      </div>
 
-        {/* 6. Export */}
-        <section className="control-card control-card-export">
+      {/* 6. Export */}
+      <section className="inspector-section inspector-section-export">
           <div className="control-card-header">
             <Download size={15} />
             <h2>Export</h2>
@@ -1051,7 +1052,6 @@ export function SidebarControls({
             <span>Embedded EXIF &amp; GPS tags are stripped on export.</span>
           </p>
         </section>
-      </div>
     </aside>
   );
 }

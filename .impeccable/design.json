@@ -1,0 +1,355 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T01:21:00Z",
+  "title": "Design System: Photo Gen",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Mineral Teal",
+        "canonical": "#2a6b66",
+        "tonalRamp": ["#0b2220", "#133633", "#1e544f", "#2a6b66", "#468984", "#70aba6", "#a8d0cc", "#e4efed"]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Deep Mineral Teal",
+        "canonical": "#215753",
+        "tonalRamp": ["#091d1b", "#112f2d", "#194340", "#215753", "#387570", "#619994", "#9cc5c1", "#dcebe9"]
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Mineral Teal Ink",
+        "canonical": "#1e544f",
+        "tonalRamp": ["#081b19", "#102c2a", "#173f3b", "#1e544f", "#34706b", "#5c948f", "#97c1bd", "#d9eae8"]
+      },
+      "accent-tint": {
+        "role": "primary",
+        "displayName": "Mineral Mist",
+        "canonical": "#e4efed",
+        "tonalRamp": ["#152725", "#243f3c", "#375c58", "#507c77", "#76a29d", "#a4c6c2", "#cde0de", "#e4efed"]
+      },
+      "accent-border": {
+        "role": "primary",
+        "displayName": "Muted Teal Hairline",
+        "canonical": "#9ec4bf",
+        "tonalRamp": ["#152725", "#25403d", "#3a605b", "#55827d", "#7aa39e", "#9ec4bf", "#c4dcd9", "#e6f1ef"]
+      },
+      "accent-contrast": {
+        "role": "primary",
+        "displayName": "Pure Contrast White",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#262626", "#404040", "#5c5c5c", "#7a7a7a", "#9c9c9c", "#bfbfbf", "#e3e3e3", "#ffffff"]
+      },
+      "amber-bg": {
+        "role": "semantic",
+        "displayName": "Warm Parchment Ochre",
+        "canonical": "#fbf0e2",
+        "tonalRamp": ["#2b1a06", "#492d0c", "#6c4314", "#925c1f", "#b87f3c", "#d6a76c", "#eed2ac", "#fbf0e2"]
+      },
+      "amber-border": {
+        "role": "semantic",
+        "displayName": "Ochre Hairline",
+        "canonical": "#e5c49a",
+        "tonalRamp": ["#2a1b08", "#482f10", "#6a471b", "#8f622a", "#b5864c", "#cfa674", "#e5c49a", "#f7e8d4"]
+      },
+      "amber-text": {
+        "role": "semantic",
+        "displayName": "Burnt Ochre Ink",
+        "canonical": "#8a4b0c",
+        "tonalRamp": ["#241302", "#3e2105", "#5f3308", "#8a4b0c", "#ae6a26", "#cd8f50", "#e6ba8b", "#f8e7d3"]
+      },
+      "danger-bg": {
+        "role": "semantic",
+        "displayName": "Gallery Terracotta Tint",
+        "canonical": "#fceeea",
+        "tonalRamp": ["#2d0f0b", "#4c1a14", "#702820", "#973b31", "#bc5c51", "#d98980", "#f0bfb9", "#fceeea"]
+      },
+      "danger-border": {
+        "role": "semantic",
+        "displayName": "Rose Clay Hairline",
+        "canonical": "#e6b8b1",
+        "tonalRamp": ["#2b110e", "#491d18", "#6b2d26", "#914138", "#b5635a", "#d08d85", "#e6b8b1", "#f8e4e1"]
+      },
+      "danger-text": {
+        "role": "semantic",
+        "displayName": "Archival Crimson",
+        "canonical": "#9e2a22",
+        "tonalRamp": ["#270907", "#44110d", "#6a1b15", "#9e2a22", "#be4b42", "#d8776f", "#eba9a3", "#fae2e0"]
+      },
+      "bg-shell": {
+        "role": "neutral",
+        "displayName": "Warm Limestone Shell",
+        "canonical": "#efede7",
+        "tonalRamp": ["#23221f", "#3a3834", "#56544d", "#75726a", "#96938a", "#b8b4aa", "#d6d3ca", "#efede7"]
+      },
+      "bg-stage": {
+        "role": "neutral",
+        "displayName": "Gallery Chalk Stage",
+        "canonical": "#f6f5f1",
+        "tonalRamp": ["#242320", "#3b3a36", "#575550", "#76746e", "#98958f", "#bab7b0", "#dcd9d2", "#f6f5f1"]
+      },
+      "bg-panel": {
+        "role": "neutral",
+        "displayName": "Gallery Plinth Panel",
+        "canonical": "#f2f0ea",
+        "tonalRamp": ["#23221f", "#3a3934", "#56544e", "#76736b", "#97948b", "#b9b5ac", "#d9d6cd", "#f2f0ea"]
+      },
+      "bg-surface": {
+        "role": "neutral",
+        "displayName": "Archival White Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#262626", "#404040", "#5c5c5c", "#7a7a7a", "#9c9c9c", "#bfbfbf", "#e3e3e3", "#ffffff"]
+      },
+      "bg-subtle": {
+        "role": "neutral",
+        "displayName": "Recessed Stone Track",
+        "canonical": "#e7e4dc",
+        "tonalRamp": ["#22211e", "#393732", "#54524b", "#737067", "#939086", "#b4b0a5", "#d1cdc2", "#e7e4dc"]
+      },
+      "bg-hover": {
+        "role": "neutral",
+        "displayName": "Muted Stone Hover",
+        "canonical": "#e2dfd5",
+        "tonalRamp": ["#21201c", "#383630", "#535048", "#716e64", "#908d82", "#b0aca0", "#ccc8bc", "#e2dfd5"]
+      },
+      "border-subtle": {
+        "role": "neutral",
+        "displayName": "Limestone Hairline",
+        "canonical": "#dfdcd2",
+        "tonalRamp": ["#21201c", "#373530", "#524f47", "#706d63", "#8e8b80", "#ada99d", "#cac6ba", "#dfdcd2"]
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Reinforced Stone Hairline",
+        "canonical": "#c6c2b5",
+        "tonalRamp": ["#1e1d19", "#34322b", "#4e4b42", "#6b675c", "#898578", "#a8a496", "#c6c2b5", "#e6e3da"]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Deep Charcoal Ink",
+        "canonical": "#181917",
+        "tonalRamp": ["#181917", "#2e302c", "#474a44", "#63665f", "#82857d", "#a5a8a0", "#c9cbc5", "#eaebe8"]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Graphite Ink",
+        "canonical": "#4e504a",
+        "tonalRamp": ["#1c1d1b", "#333530", "#4e504a", "#686b63", "#868980", "#a7aaa1", "#cacdc5", "#eaebe7"]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Stone Gray Ink",
+        "canonical": "#5e6059",
+        "tonalRamp": ["#1d1e1c", "#343632", "#4b4d47", "#5e6059", "#7d8078", "#9fa29a", "#c4c6bf", "#e7e8e4"]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Empty-state DropZone hero headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Top header wordmark and inspector section headers (12.5px–14.5px)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base UI copy and DropZone instructional text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Inspector field labels, control options, and workspace tabs."
+      },
+      "mono": {
+        "displayName": "Mono / Spec",
+        "purpose": "Tabular pixel dimensions, zoom percentages, border thickness, EXIF tags, and slide badges."
+      },
+      "matte-serif": {
+        "displayName": "Matte Serif",
+        "purpose": "Self-hosted Instrument Serif used exclusively inside rendered Matte Metadata Block artwork."
+      }
+    },
+    "shadows": [
+      {
+        "name": "stage-matte",
+        "value": "0 20px 44px -12px rgba(24, 25, 23, 0.16), 0 4px 12px -2px rgba(24, 25, 23, 0.08), 0 0 0 1px rgba(24, 25, 23, 0.06)",
+        "purpose": "Plinth elevation exclusively for .preview-canvas-frame on the gallery stage."
+      },
+      {
+        "name": "floating",
+        "value": "0 10px 26px -6px rgba(24, 25, 23, 0.14), 0 2px 6px rgba(24, 25, 23, 0.06)",
+        "purpose": "Transient stage overlays (.workspace-drop-pill and .preview-decoding-toast)."
+      },
+      {
+        "name": "active-segment",
+        "value": "0 1px 2px rgba(24, 25, 23, 0.08)",
+        "purpose": "Micro lift separating active .workspace-tab and .pill-btn segments from their recessed track."
+      },
+      {
+        "name": "slide-badge",
+        "value": "0 2px 6px rgba(24, 25, 23, 0.14)",
+        "purpose": "Legibility lift on floating .panorama-slide-badge pills over arbitrary photography."
+      },
+      {
+        "name": "range-thumb",
+        "value": "0 1px 3px rgba(24, 25, 23, 0.2)",
+        "purpose": "Tactile elevation for 14px circular range slider thumbs."
+      },
+      {
+        "name": "swatch-active-ring",
+        "value": "0 0 0 2px #f2f0ea, 0 0 0 4px #2a6b66",
+        "purpose": "Double ring highlight around the active circular Matte color swatch."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-transition",
+        "value": "0.15s ease",
+        "purpose": "Standard color, border, and background transitions on buttons, cards, inputs, and thumbnails."
+      },
+      {
+        "name": "segment-transition",
+        "value": "0.16s ease",
+        "purpose": "Workspace switcher tab state transition."
+      },
+      {
+        "name": "dropzone-hover",
+        "value": "0.18s ease",
+        "purpose": "DropZone hero border, corner crop mark, and subtle scale(1.008) response during drag-over."
+      },
+      {
+        "name": "spinner-loop",
+        "value": "spin 0.9s linear infinite",
+        "purpose": "Continuous rotation for Loader2 decoding and export progress icons (disabled under prefers-reduced-motion: reduce)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile-tablet",
+        "value": "960px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary mineral-teal CTA used for hero photo selection and pinned bottom Export.",
+      "html": "<button type=\"button\" class=\"ds-btn ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"/></svg><span>Export Photo</span></button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border-radius: var(--radius-md, 8px); border: 1px solid transparent; font-family: var(--font-sans, 'Inter', sans-serif); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease; } .ds-btn-primary { background: var(--accent, #2a6b66); color: var(--accent-contrast, #ffffff); } .ds-btn-primary:hover { background: var(--accent-hover, #215753); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #2a6b66); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.48; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Archival white button with limestone hairline used for compact header upload and custom preset saving.",
+      "html": "<button type=\"button\" class=\"ds-btn ds-btn-secondary ds-btn-sm\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 5h6\"/><path d=\"M19 2v6\"/><path d=\"M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/></svg><span>+ Add Photos</span></button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border-radius: var(--radius-md, 8px); border: 1px solid transparent; font-family: var(--font-sans, 'Inter', sans-serif); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; } .ds-btn-sm { padding: 6px 10px; font-size: 12px; } .ds-btn-secondary { background: var(--bg-surface, #ffffff); border-color: var(--border-subtle, #dfdcd2); color: var(--text-primary, #181917); } .ds-btn-secondary:hover { border-color: var(--border-strong, #c6c2b5); background: var(--bg-stage, #f6f5f1); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent, #2a6b66); outline-offset: 2px; }"
+    },
+    {
+      "name": "Workspace Mode Switcher",
+      "kind": "nav",
+      "refersTo": "workspace-tab",
+      "description": "Centered two-mode header switcher separating Single / Batch and Panorama Split workflows.",
+      "html": "<nav class=\"ds-workspace-switcher\" aria-label=\"Workspace mode\"><button type=\"button\" class=\"ds-workspace-tab is-active\" aria-pressed=\"true\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 22H4a2 2 0 0 1-2-2V6\"/><path d=\"m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/><rect width=\"16\" height=\"16\" x=\"6\" y=\"2\" rx=\"2\"/></svg><span>Single / Batch</span></button><button type=\"button\" class=\"ds-workspace-tab\" aria-pressed=\"false\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"M15 3v18\"/></svg><span>Panorama Split</span></button></nav>",
+      "css": ".ds-workspace-switcher { display: inline-flex; align-items: center; background: var(--bg-subtle, #e7e4dc); border: 1px solid var(--border-subtle, #dfdcd2); border-radius: 8px; padding: 3px; gap: 2px; } .ds-workspace-tab { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 0; border-radius: 5px; background: transparent; color: var(--text-secondary, #4e504a); font-family: var(--font-sans, 'Inter', sans-serif); font-size: 12px; font-weight: 500; cursor: pointer; transition: background-color 0.16s ease, color 0.16s ease; } .ds-workspace-tab:hover { color: var(--text-primary, #181917); } .ds-workspace-tab.is-active { background: var(--bg-surface, #ffffff); color: var(--accent-ink, #1e544f); font-weight: 600; box-shadow: 0 1px 2px rgba(24, 25, 23, 0.08); } .ds-workspace-tab:focus-visible { outline: 2px solid var(--accent, #2a6b66); outline-offset: 2px; }"
+    },
+    {
+      "name": "Segmented Pill Control",
+      "kind": "nav",
+      "refersTo": "pill-btn",
+      "description": "Equal-column recessed track used for Aspect Mode, Slide Count, Resolution, and Format selectors.",
+      "html": "<div class=\"ds-pill-group\" role=\"group\" aria-label=\"Aspect Mode\"><button type=\"button\" class=\"ds-pill-btn is-active\" aria-pressed=\"true\">4:5</button><button type=\"button\" class=\"ds-pill-btn\" aria-pressed=\"false\">1:1</button><button type=\"button\" class=\"ds-pill-btn\" aria-pressed=\"false\">9:16</button><button type=\"button\" class=\"ds-pill-btn\" aria-pressed=\"false\">Native</button></div>",
+      "css": ".ds-pill-group { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: var(--radius-md, 8px); background: var(--bg-subtle, #e7e4dc); border: 1px solid var(--border-subtle, #dfdcd2); } .ds-pill-btn { border: 0; border-radius: 5px; padding: 5px 8px; background: transparent; color: var(--text-secondary, #4e504a); font-family: var(--font-sans, 'Inter', sans-serif); font-size: 11.5px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background-color 0.14s ease, color 0.14s ease; } .ds-pill-btn:hover { color: var(--text-primary, #181917); } .ds-pill-btn.is-active { background: var(--bg-surface, #ffffff); color: var(--accent-ink, #1e544f); font-weight: 600; box-shadow: 0 1px 2px rgba(24, 25, 23, 0.08); } .ds-pill-btn:focus-visible { outline: 2px solid var(--accent, #2a6b66); outline-offset: 2px; }"
+    },
+    {
+      "name": "Layout Preset Card",
+      "kind": "card",
+      "refersTo": "preset-card",
+      "description": "Flat selectable preset card switching from white surface to Mineral Mist wash when active.",
+      "html": "<div class=\"ds-preset-stack\"><button type=\"button\" class=\"ds-preset-card is-active\" aria-pressed=\"true\"><div class=\"ds-preset-top\"><span class=\"ds-preset-title\">Gallery Matte</span><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-preset-check\" aria-hidden=\"true\"><polyline points=\"20 6 9 17 4 12\"/></svg></div><p class=\"ds-preset-desc\">Even matte padding with centered camera details below the photo.</p></button><button type=\"button\" class=\"ds-preset-card\" aria-pressed=\"false\"><div class=\"ds-preset-top\"><span class=\"ds-preset-title\">Split Footer</span></div><p class=\"ds-preset-desc\">Clean top and side margins with camera left and settings right.</p></button></div>",
+      "css": ".ds-preset-stack { display: grid; gap: 6px; max-width: 320px; } .ds-preset-card { text-align: left; padding: 9px 11px; border-radius: var(--radius-md, 8px); border: 1px solid var(--border-subtle, #dfdcd2); background: var(--bg-surface, #ffffff); color: var(--text-primary, #181917); font-family: var(--font-sans, 'Inter', sans-serif); cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; } .ds-preset-card:hover { border-color: var(--border-strong, #c6c2b5); } .ds-preset-card.is-active { border-color: var(--accent-border, #9ec4bf); background: var(--accent-tint, #e4efed); } .ds-preset-card:focus-visible { outline: 2px solid var(--accent, #2a6b66); outline-offset: 2px; } .ds-preset-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; } .ds-preset-title { font-size: 12px; font-weight: 600; color: var(--text-primary, #181917); } .ds-preset-card.is-active .ds-preset-title, .ds-preset-check { color: var(--accent-ink, #1e544f); } .ds-preset-desc { margin: 0; font-size: 11px; color: var(--text-muted, #5e6059); line-height: 1.38; } .ds-preset-card.is-active .ds-preset-desc { color: var(--text-secondary, #4e504a); }"
+    },
+    {
+      "name": "Metadata Toggle Chip",
+      "kind": "chip",
+      "refersTo": "meta-chip",
+      "description": "Pill toggle enabling or hiding individual EXIF fields inside the rendered Metadata Block.",
+      "html": "<div class=\"ds-chip-group\" role=\"group\" aria-label=\"Visible metadata fields\"><button type=\"button\" class=\"ds-meta-chip is-on\" aria-pressed=\"true\">Camera</button><button type=\"button\" class=\"ds-meta-chip is-on\" aria-pressed=\"true\">Lens</button><button type=\"button\" class=\"ds-meta-chip\" aria-pressed=\"false\">Handle / Credit</button></div>",
+      "css": ".ds-chip-group { display: flex; flex-wrap: wrap; gap: 5px; } .ds-meta-chip { padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border-subtle, #dfdcd2); background: var(--bg-surface, #ffffff); color: var(--text-muted, #5e6059); font-family: var(--font-sans, 'Inter', sans-serif); font-size: 11px; font-weight: 500; cursor: pointer; transition: all 0.14s ease; } .ds-meta-chip:hover { color: var(--text-primary, #181917); border-color: var(--border-strong, #c6c2b5); } .ds-meta-chip.is-on { background: var(--accent-tint, #e4efed); border-color: var(--accent-border, #9ec4bf); color: var(--accent-ink, #1e544f); font-weight: 600; } .ds-meta-chip:focus-visible { outline: 2px solid var(--accent, #2a6b66); outline-offset: 2px; }"
+    },
+    {
+      "name": "Studio Text Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Hairline-framed input with EXIF or Edited source badge used for metadata overrides and preset names.",
+      "html": "<div class=\"ds-meta-field\"><div class=\"ds-meta-head\"><label for=\"ds-title-input\" class=\"ds-meta-label\">Title / Location</label><span class=\"ds-source-badge is-override\">Edited</span></div><input id=\"ds-title-input\" type=\"text\" class=\"ds-studio-input\" value=\"Kyoto Dusk\" placeholder=\"e.g. Kyoto Dusk\" /></div>",
+      "css": ".ds-meta-field { display: flex; flex-direction: column; gap: 4px; max-width: 280px; font-family: var(--font-sans, 'Inter', sans-serif); } .ds-meta-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; } .ds-meta-label { font-size: 11px; font-weight: 500; color: var(--text-secondary, #4e504a); } .ds-source-badge { padding: 1px 5px; border-radius: 3px; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 9.5px; line-height: 1.3; } .ds-source-badge.is-override { background: var(--amber-bg, #fbf0e2); border: 1px solid var(--amber-border, #e5c49a); color: var(--amber-text, #8a4b0c); } .ds-studio-input { width: 100%; padding: 6px 9px; border-radius: var(--radius-sm, 6px); border: 1px solid var(--border-subtle, #dfdcd2); background: var(--bg-surface, #ffffff); color: var(--text-primary, #181917); font-family: inherit; font-size: 12px; caret-color: var(--accent, #2a6b66); transition: border-color 0.15s ease; } .ds-studio-input:hover { border-color: var(--border-strong, #c6c2b5); } .ds-studio-input:focus { border-color: var(--accent, #2a6b66); outline: none; } .ds-studio-input:focus-visible { outline: 2px solid var(--accent, #2a6b66); outline-offset: 1px; }"
+    },
+    {
+      "name": "Archival DropZone Hero",
+      "kind": "custom",
+      "refersTo": "dropzone-hero",
+      "description": "Empty-stage viewfinder card framed by L-shaped crop marks, primary CTA, and local privacy pill.",
+      "html": "<div class=\"ds-dropzone-hero\"><div class=\"ds-corner is-tl\" aria-hidden=\"true\"></div><div class=\"ds-corner is-tr\" aria-hidden=\"true\"></div><div class=\"ds-corner is-bl\" aria-hidden=\"true\"></div><div class=\"ds-corner is-br\" aria-hidden=\"true\"></div><div class=\"ds-dropzone-icon\" aria-hidden=\"true\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"17 8 12 3 7 8\"/><line x1=\"12\" y1=\"3\" x2=\"12\" y2=\"15\"/></svg></div><div class=\"ds-dropzone-copy\"><h2>Drop your edited photos here</h2><p>Add a single shot, a Batch of photos, or a wide panorama for a swipeable carousel.</p></div><span class=\"ds-privacy-pill\">100% local in your browser</span></div>",
+      "css": ".ds-dropzone-hero { position: relative; width: min(460px, 100%); padding: 36px 28px; border-radius: var(--radius-lg, 12px); background: var(--bg-surface, #ffffff); border: 1px solid var(--border-subtle, #dfdcd2); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; font-family: var(--font-sans, 'Inter', sans-serif); transition: border-color 0.18s ease, transform 0.18s ease; } .ds-dropzone-hero:hover { border-color: var(--accent, #2a6b66); } .ds-corner { position: absolute; width: 12px; height: 12px; border-color: var(--border-strong, #c6c2b5); border-style: solid; pointer-events: none; transition: border-color 0.18s ease; } .ds-dropzone-hero:hover .ds-corner { border-color: var(--accent, #2a6b66); } .ds-corner.is-tl { top: 12px; left: 12px; border-width: 1.5px 0 0 1.5px; } .ds-corner.is-tr { top: 12px; right: 12px; border-width: 1.5px 1.5px 0 0; } .ds-corner.is-bl { bottom: 12px; left: 12px; border-width: 0 0 1.5px 1.5px; } .ds-corner.is-br { bottom: 12px; right: 12px; border-width: 0 1.5px 1.5px 0; } .ds-dropzone-icon { width: 48px; height: 48px; border-radius: 10px; background: var(--bg-stage, #f6f5f1); border: 1px solid var(--border-subtle, #dfdcd2); display: grid; place-items: center; color: var(--accent-ink, #1e544f); } .ds-dropzone-copy h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary, #181917); } .ds-dropzone-copy p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-secondary, #4e504a); max-width: 340px; } .ds-privacy-pill { padding: 3px 10px; border-radius: 999px; background: var(--accent-tint, #e4efed); border: 1px solid var(--accent-border, #9ec4bf); color: var(--accent-ink, #1e544f); font-size: 11.5px; font-weight: 500; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Swiss Kunsthalle Gallery",
+    "overview": "Photo Gen behaves like a contemporary Swiss exhibition wall and archival print plinth: warm mineral-chalk grounds, crisp 1px limestone hairlines, and deep charcoal ink create a color-neutral, warmly tactile environment where edited Source Photos and their Mattes command full visual authority. Controls sit cleanly in architectural rails divided by hairlines rather than floating dark-mode cards, letting photographers judge white balance, borders, and typography accurately at a glance.\n\nA single disciplined mineral-teal accent provides quiet wayfinding across active workspace tabs, selected framing pills, focus rings, and the primary Export action—honoring the product commitment to stay clean, minimal, and color-restrained so UI chrome never competes with the photograph.",
+    "keyCharacteristics": [
+      "Warm gallery-chalk stage with subtle center illumination and limestone-neutral surrounding rails.",
+      "1px hairline architecture replacing heavy boxes or stacked drop shadows across the header, Batch strip, and inspector.",
+      "Single mineral-teal accent (accent) paired with deep ink (accent-ink) and mist wash (accent-tint) for crisp state legibility.",
+      "Paired Inter UI typography and tabular JetBrains Mono technical specs, with self-hosted Instrument Serif reserved for Classic Frame Matte rendering.",
+      "Deep ambient plinth elevation reserved for the framed Matte artwork on stage, keeping all surrounding controls flat and subordinate."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Mineral Teal (accent / accent-ink) is the sole chromatic brand signal across the UI; never introduce secondary brand hues or decorative gradients in chrome.",
+        "section": "colors"
+      },
+      {
+        "name": "The Color-Neutral Stage Rule",
+        "body": "Keep stage and rail surfaces warm-neutral (bg-stage, bg-panel, bg-shell) and reserve pure white (bg-surface) for active planes and inputs so edited Source Photos never suffer color cast from surrounding UI.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Spec Rule",
+        "body": "Every numeric dimension, percentage, hex value, slide counter, and export progress readout uses JetBrains Mono with tabular-nums so live slider adjustments never jitter horizontally.",
+        "section": "typography"
+      },
+      {
+        "name": "The Chrome-vs-Artwork Type Rule",
+        "body": "Studio chrome uses only Inter and JetBrains Mono; Instrument Serif appears strictly inside the rendered Matte Metadata Block artwork so UI controls remain crisp and utilitarian.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Rail Rule",
+        "body": "Inspector sections and workspace regions are divided by continuous 1px border-subtle hairlines rather than nested card boxes with gaps and shadows.",
+        "section": "layout"
+      },
+      {
+        "name": "The Single-Subject Elevation Rule",
+        "body": "Only the mounted Matte preview on stage receives deep plinth shadow (Stage Matte Plinth); UI panels and cards never compete with the artwork using heavy shadows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve 1px border-subtle hairlines and flat tonal steps (bg-shell, bg-panel, bg-stage, bg-surface) instead of wrapping inspector groups in shadowed cards.",
+      "Do keep accent (#2a6b66) and accent-ink (#1e544f) as the exclusive brand accent across active controls, focus rings, and primary CTAs.",
+      "Do render every numeric pixel dimension, percentage, hex readout, and badge in JetBrains Mono with tabular-nums.",
+      "Do keep Stage Matte Plinth shadow strictly on .preview-canvas-frame so the mounted photograph remains the visual hero.",
+      "Do support prefers-reduced-motion: reduce and preserve 2px solid accent :focus-visible indicators on all interactive controls."
+    ],
+    "donts": [
+      "Don't introduce dark-mode surfaces, glassmorphism blur cards, or saturated decorative gradients behind the stage or sidebar.",
+      "Don't apply Instrument Serif to studio chrome or buttons; reserve it strictly for rendered Matte Metadata Block artwork.",
+      "Don't add secondary brand colors or reuse semantic amber/crimson outside No EXIF/Edited indicators and error/destructive states.",
+      "Don't substitute casual synonyms for GLOSSARY.md domain terms (Source Photo, Matte, Metadata Block, Panorama Split, Slide, Batch, Layout Preset)."
+    ]
+  }
+}

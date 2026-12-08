@@ -3,7 +3,9 @@ import {
   AlertCircle,
   Columns3,
   Images,
+  Moon,
   ShieldCheck,
+  Sun,
   X,
 } from 'lucide-react';
 import { BatchStrip } from './components/BatchStrip';
@@ -26,10 +28,12 @@ import {
   loadExportSettings,
   loadFrameSettings,
   loadPanoramaSettings,
+  loadThemeMode,
   saveCustomPresets,
   saveExportSettings,
   saveFrameSettings,
   savePanoramaSettings,
+  saveThemeMode,
 } from './lib/storage';
 import type {
   CustomPreset,
@@ -39,6 +43,7 @@ import type {
   MetadataVisibility,
   PanoramaSettings,
   SourcePhoto,
+  ThemeMode,
   WorkspaceMode,
 } from './types/domain';
 
@@ -54,6 +59,7 @@ export function App() {
   const [photos, setPhotos] = useState<SourcePhoto[]>([]);
   const [activePhotoId, setActivePhotoId] = useState<string | null>(null);
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('batch');
+  const [theme, setTheme] = useState<ThemeMode>(() => loadThemeMode());
 
   const [frameSettings, setFrameSettings] = useState<FrameStyleSettings>(() =>
     loadFrameSettings()
@@ -92,6 +98,11 @@ export function App() {
   useEffect(() => {
     saveCustomPresets(customPresets);
   }, [customPresets]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    saveThemeMode(theme);
+  }, [theme]);
 
   // Revoke all remaining object URLs on unmount.
   useEffect(() => {
@@ -441,6 +452,22 @@ export function App() {
               onFilesSelected={handleFilesSelected}
             />
           )}
+          <button
+            type="button"
+            className="theme-toggle-btn"
+            onClick={() =>
+              setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
+            }
+            aria-label={
+              theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'
+            }
+            aria-pressed={theme === 'dark'}
+            title={
+              theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'
+            }
+          >
+            {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
+          </button>
         </div>
       </header>
 

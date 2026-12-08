@@ -17,6 +17,7 @@ import type {
   PanoramaAspectMode,
   PanoramaSettings,
   PanoramaTextPlacement,
+  ThemeMode,
 } from '../types/domain';
 
 const STORAGE_KEYS = {
@@ -24,6 +25,7 @@ const STORAGE_KEYS = {
   panoramaSettings: 'photo-gen.panorama-settings.v1',
   exportSettings: 'photo-gen.export-settings.v1',
   customPresets: 'photo-gen.custom-presets.v1',
+  themeMode: 'photo-gen.theme.v1',
 } as const;
 
 const VALID_PRESET_IDS: ReadonlySet<LayoutPresetId> = new Set([
@@ -305,4 +307,15 @@ export function loadCustomPresets(): CustomPreset[] {
 /** Persists Custom Presets to localStorage. */
 export function saveCustomPresets(presets: CustomPreset[]): void {
   writeStorageJson(STORAGE_KEYS.customPresets, presets);
+}
+
+/** Loads persisted studio color ThemeMode ('light' by default). */
+export function loadThemeMode(): ThemeMode {
+  const raw = readStorageJson(STORAGE_KEYS.themeMode);
+  return raw === 'dark' || raw === 'light' ? raw : 'light';
+}
+
+/** Persists studio color ThemeMode to localStorage. */
+export function saveThemeMode(theme: ThemeMode): void {
+  writeStorageJson(STORAGE_KEYS.themeMode, theme);
 }

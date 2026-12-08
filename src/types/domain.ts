@@ -1,5 +1,7 @@
 export type WorkspaceMode = 'batch' | 'panorama';
 
+export type ThemeMode = 'light' | 'dark';
+
 export type AspectMode = '4:5' | '1:1' | '9:16' | 'native';
 
 export type PanoramaAspectMode = '4:5' | '1:1';

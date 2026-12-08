@@ -304,7 +304,7 @@ export function PreviewCanvas({
           <span className="preview-dot" aria-hidden="true">
             ·
           </span>
-          <span>{summaryText}</span>
+          <span className="preview-spec-text">{summaryText}</span>
         </div>
 
         <div className="preview-toolbar-actions">

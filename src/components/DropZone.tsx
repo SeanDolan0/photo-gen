@@ -111,6 +111,11 @@ export function DropZone({
         aria-label="Select source photos"
       />
 
+      <div className="dropzone-corner is-tl" aria-hidden="true" />
+      <div className="dropzone-corner is-tr" aria-hidden="true" />
+      <div className="dropzone-corner is-bl" aria-hidden="true" />
+      <div className="dropzone-corner is-br" aria-hidden="true" />
+
       <div className="dropzone-hero-icon" aria-hidden="true">
         {isDecoding ? <Loader2 size={28} className="spin" /> : <Upload size={28} />}
       </div>
@@ -138,7 +143,7 @@ export function DropZone({
           </button>
 
           <div className="dropzone-hero-meta">
-            <span>JPEG · PNG · WebP · HEIC / HEIF</span>
+            <span className="dropzone-formats">JPEG · PNG · WebP · HEIC / HEIF</span>
             <span className="dropzone-privacy-pill">
               <ShieldCheck size={13} />
               100% local in your browser
